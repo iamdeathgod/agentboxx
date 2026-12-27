@@ -349,9 +349,15 @@ def _prepare_bwrap_invocation(
         extra_env=extra_env,
         include_agent_bin=include_agent_bin,
     )
-    cmd = wrap_with_systemd_scope(cmd, active_limits, active_plan)
+    cmd = wrap_with_systemd_scope(cmd, active_limits, active_plan, sandbox_env=sandbox_env)
     preexec_fn = make_rlimit_preexec(active_limits, active_plan)
-    return cmd, sandbox_env, preexec_fn
+    if active_plan.use_systemd_scope:
+        # systemd-run --user needs XDG_RUNTIME_DIR / DBUS_SESSION_BUS_ADDRESS;
+        # `env -i` inside wrap_with_systemd_scope strips them before bwrap runs.
+        proc_env = os.environ.copy() if host_env is None else dict(host_env)
+    else:
+        proc_env = sandbox_env
+    return cmd, proc_env, preexec_fn
 
 
 def run_in_sandbox(

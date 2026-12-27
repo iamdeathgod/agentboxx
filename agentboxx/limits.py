@@ -185,8 +185,13 @@ def wrap_with_systemd_scope(
     cmd: list[str],
     limits: ResourceLimits,
     plan: LimitPlan,
+    sandbox_env: dict[str, str] | None = None,
 ) -> list[str]:
-    """Wrap command in systemd-run --user --scope when cgroup v2 is selected."""
+    """Wrap command in systemd-run --user --scope when cgroup v2 is selected.
+
+    Uses `env -i` before bwrap so systemd-run can receive host D-Bus env vars
+    while bwrap (PID 1 inside the sandbox) only inherits allowlisted variables.
+    """
     if not plan.use_systemd_scope:
         return cmd
     wrapper = ["systemd-run", "--user", "--scope", "--quiet"]
@@ -202,6 +207,11 @@ def wrap_with_systemd_scope(
     if plan.cpu_quota_backend == "cgroup-v2" and limits.cpu_quota_percent is not None:
         wrapper.extend(["-p", f"CPUQuota={limits.cpu_quota_percent}%"])
     wrapper.append("--")
+    if sandbox_env is not None:
+        env_bin = shutil.which("env") or "/usr/bin/env"
+        wrapper.extend([env_bin, "-i"])
+        for name, value in sandbox_env.items():
+            wrapper.append(f"{name}={value}")
     wrapper.extend(cmd)
     return wrapper
 

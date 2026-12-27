@@ -21,6 +21,7 @@ from agentboxx.limits import (  # noqa: E402
     parse_cpu_seconds,
     parse_memory_limit,
     resolve_limit_plan,
+    wrap_with_systemd_scope,
 )
 
 REPO_ROOT = Path(__file__).resolve().parent.parent
@@ -209,6 +210,21 @@ class TestPhase4Limits(unittest.TestCase):
         with self.assertRaises(LimitError) as ctx:
             resolve_limit_plan(ResourceLimits(cpu_quota_percent=50), has_systemd_user=False)
         self.assertIn("will not silently ignore", str(ctx.exception))
+
+        limits = ResourceLimits(memory_bytes=128 * 1024**2, cpu_quota_percent=50)
+        plan = resolve_limit_plan(limits, has_systemd_user=True)
+        wrapped = wrap_with_systemd_scope(
+            ["/usr/bin/bwrap", "--", "/bin/true"],
+            limits,
+            plan,
+            sandbox_env={"HOME": "/home/agent", "PATH": "/usr/bin:/bin"},
+        )
+        self.assertEqual(wrapped[0], "systemd-run")
+        self.assertIn("MemoryMax=134217728", wrapped)
+        self.assertIn("CPUQuota=50%", wrapped)
+        self.assertIn("-i", wrapped)
+        self.assertIn("HOME=/home/agent", wrapped)
+        self.assertEqual(wrapped[-3:], ["/usr/bin/bwrap", "--", "/bin/true"])
 
         # Also verify CLI rejects invalid limits cleanly.
         res_bad = run_agentboxx(
