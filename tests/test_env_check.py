@@ -84,6 +84,25 @@ class TestBubblewrapEnvironment(unittest.TestCase):
                 "user.max_user_namespaces is 0; unprivileged bwrap cannot start.",
             )
 
+        if apparmor_restrict == "1":
+            # On Ubuntu 24.04+, AppArmor intentionally blocks raw `unshare`
+            # while allowing profiled /usr/bin/bwrap to create user namespaces.
+            self.assertIsNotNone(self.bwrap)
+            res = subprocess.run(
+                base_bwrap_cmd(self.bwrap) + ["/usr/bin/true"],
+                capture_output=True,
+                text=True,
+            )
+            self.assertEqual(
+                res.returncode,
+                0,
+                (
+                    "bwrap failed under Ubuntu AppArmor restriction "
+                    f"(apparmor_restrict={apparmor_restrict}): {res.stderr.strip()}"
+                ),
+            )
+            return
+
         res = subprocess.run(
             ["unshare", "--user", "--pid", "--fork", "--mount-proc", "true"],
             capture_output=True,

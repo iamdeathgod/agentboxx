@@ -18,6 +18,20 @@ On Ubuntu / Debian, install `bubblewrap` (and optionally `python3-tk` for the de
 sudo apt install bubblewrap python3-tk
 ```
 
+On stock **Ubuntu 24.04+**, AppArmor restricts unprivileged user namespaces by default (`bwrap: loopback: Failed RTM_NEWADDR: Operation not permitted`). Allow `/usr/bin/bwrap` specifically (instead of disabling AppArmor globally or making `bwrap` setuid root):
+
+```bash
+sudo tee /etc/apparmor.d/bwrap >/dev/null <<'EOF'
+abi <abi/4.0>,
+include <tunables/global>
+
+profile bwrap /usr/bin/bwrap flags=(unconfined) {
+  userns,
+}
+EOF
+sudo apparmor_parser -r /etc/apparmor.d/bwrap
+```
+
 Then install AgentBoxx with one command (no `sudo` required):
 
 ```bash

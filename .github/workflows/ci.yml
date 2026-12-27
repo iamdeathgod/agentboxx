@@ -22,10 +22,22 @@ jobs:
           sudo apt-get update
           sudo apt-get install -y bubblewrap python3-tk xvfb
 
-      - name: Check bubblewrap and kernel userns info
+      - name: Check bubblewrap and enable bwrap AppArmor profile if needed
         run: |
           bwrap --version
-          cat /proc/sys/kernel/apparmor_restrict_unprivileged_userns || true
+          RESTRICT="$(cat /proc/sys/kernel/apparmor_restrict_unprivileged_userns 2>/dev/null || echo 0)"
+          echo "apparmor_restrict_unprivileged_userns=$RESTRICT"
+          if [ "$RESTRICT" = "1" ] && ! ls /etc/apparmor.d/*bwrap* >/dev/null 2>&1; then
+            sudo tee /etc/apparmor.d/bwrap >/dev/null <<'EOF'
+          abi <abi/4.0>,
+          include <tunables/global>
+
+          profile bwrap /usr/bin/bwrap flags=(unconfined) {
+            userns,
+          }
+          EOF
+            sudo apparmor_parser -r /etc/apparmor.d/bwrap
+          fi
           ls -la /etc/apparmor.d/*bwrap* || true
 
       - name: Run full test suite
