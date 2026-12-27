@@ -1,0 +1,17 @@
+[build-system]
+requires = ["setuptools>=61"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "agentboxx"
+version = "0.1.0"
+description = "Run AI coding agents in a safe bubblewrap box, with review and undo."
+readme = "DESIGN.md"
+requires-python = ">=3.10"
+dependencies = []
+
+[project.scripts]
+agentboxx = "agentboxx.cli:main"
+
+[tool.setuptools.packages.find]
+include = ["agentboxx*"]

@@ -1,0 +1,41 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  test:
+    runs-on: ubuntu-24.04
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Install system dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y bubblewrap python3-tk xvfb
+
+      - name: Check bubblewrap and kernel userns info
+        run: |
+          bwrap --version
+          cat /proc/sys/kernel/apparmor_restrict_unprivileged_userns || true
+          ls -la /etc/apparmor.d/*bwrap* || true
+
+      - name: Run full test suite
+        run: xvfb-run -a python3 -m unittest discover -s tests -v
+
+      - name: Clean-machine installer check
+        run: |
+          FAKE_HOME="$(mktemp -d)"
+          trap 'rm -rf "$FAKE_HOME"' EXIT
+          HOME="$FAKE_HOME" XDG_DATA_HOME="$FAKE_HOME/.local/share" \
+            AGENTBOXX_SRC="$PWD" bash ./install.sh
+          "$FAKE_HOME/.local/bin/agentboxx" --version
+          "$FAKE_HOME/.local/bin/agentboxx" agents

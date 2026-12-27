@@ -1,0 +1,24 @@
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+dist/
+build/
+.venv/
+venv/
+
+# Local AgentBoxx state / secrets
+.agentboxx/
+.env
+.env.*
+!.env.example
+
+# Demo recordings / temp files
+demo.cast
+demo.gif
+*.tape.out
+
+# Editors / OS
+.vscode/
+.idea/
+.DS_Store
