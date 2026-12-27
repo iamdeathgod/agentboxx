@@ -1,0 +1,460 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="dark">
+  <title>AgentBoxx — Let agents code. Keep your files safe.</title>
+  <meta
+    name="description"
+    content="AgentBoxx is an open-source Linux tool that runs AI coding agents in a bubblewrap sandbox copy of your project, with review, apply, discard, and undo."
+  >
+  <link
+    rel="icon"
+    type="image/svg+xml"
+    href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%23090d12'/%3E%3Crect x='6' y='6' width='20' height='20' rx='4' fill='%2322d3ee' fill-opacity='0.18' stroke='%2322d3ee' stroke-width='2.5'/%3E%3Crect x='12' y='13' width='8' height='6' rx='2' fill='%2322d3ee'/%3E%3C/svg%3E"
+  >
+  <link rel="stylesheet" href="./styles.css">
+  <script type="importmap">
+    {
+      "imports": {
+        "three": "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js"
+      }
+    }
+  </script>
+</head>
+<body>
+  <a href="#hero-heading" class="skip-link visually-hidden">Skip to main content</a>
+
+  <header class="site-header">
+    <div class="header-inner">
+      <a href="#story-hero" class="brand" aria-label="AgentBoxx home">
+        <span class="brand-mark" aria-hidden="true"></span>
+        <span class="brand-name">AgentBoxx</span>
+      </a>
+
+      <nav class="site-nav" aria-label="Primary">
+        <a href="#story-run">How it works</a>
+        <a href="#install">Install</a>
+        <a href="#limits">Limits</a>
+        <a href="#faq">FAQ</a>
+        <a href="https://github.com/iamdeathgod/agentboxx" class="nav-github" rel="noopener noreferrer">
+          GitHub
+        </a>
+      </nav>
+    </div>
+    <div class="scroll-progress" aria-hidden="true">
+      <div class="scroll-progress-bar" id="scroll-progress-bar"></div>
+    </div>
+  </header>
+
+  <main id="main-content">
+    <section class="story-layout" aria-label="How AgentBoxx protects your project">
+      <!-- Sticky visual stage (3D WebGL canvas + flat HTML/SVG fallback) -->
+      <aside class="stage-column" aria-label="Interactive illustration">
+        <div class="stage-shell" id="stage-shell" data-mode="flat" data-step="0" data-action="idle">
+          <div class="stage-top-bar">
+            <span class="illustration-badge">Interactive illustration</span>
+            <div class="stage-controls" role="group" aria-label="Animation controls">
+              <button
+                type="button"
+                id="toggle-motion-btn"
+                class="control-btn"
+              >Pause</button>
+              <button
+                type="button"
+                id="toggle-view-btn"
+                class="control-btn"
+                aria-pressed="true"
+              >Flat view</button>
+            </div>
+          </div>
+
+          <div class="stage-viewport" id="stage-viewport">
+            <canvas
+              id="scene-canvas"
+              aria-hidden="true"
+            ></canvas>
+
+            <!-- Accessible, zero-WebGL / reduced-motion flat diagram -->
+            <div class="flat-stage" id="flat-stage" role="img" aria-label="Simplified diagram of an AI coding robot inside a cyan glass sandbox box surrounded by project files">
+              <div class="flat-box-wrap">
+                <div class="flat-lid" aria-hidden="true"></div>
+                <div class="flat-box" aria-hidden="true">
+                  <div class="flat-robot">
+                    <div class="robot-antenna"></div>
+                    <div class="robot-head">
+                      <span class="robot-eye"></span>
+                      <span class="robot-eye"></span>
+                    </div>
+                    <div class="robot-body"></div>
+                  </div>
+                  <div class="flat-copies">
+                    <span class="flat-chip copy">app.py</span>
+                    <span class="flat-chip copy">README.md</span>
+                  </div>
+                </div>
+              </div>
+
+              <div class="flat-files" aria-hidden="true">
+                <div class="flat-file" data-file="app">
+                  <span class="file-dot"></span>
+                  <span class="file-label">app.py</span>
+                  <span class="file-tag">Original</span>
+                </div>
+                <div class="flat-file" data-file="readme">
+                  <span class="file-dot"></span>
+                  <span class="file-label">README.md</span>
+                  <span class="file-tag">Original</span>
+                </div>
+                <div class="flat-file" data-file="notes">
+                  <span class="file-dot"></span>
+                  <span class="file-label">notes.md</span>
+                  <span class="file-tag">Original</span>
+                </div>
+                <div class="flat-file file-added" data-file="new">
+                  <span class="file-dot"></span>
+                  <span class="file-label">helper.py</span>
+                  <span class="file-tag">Added</span>
+                </div>
+              </div>
+            </div>
+
+            <div class="stage-caption" id="stage-caption" aria-live="polite">
+              Step 1 of 5 — Robot inside glass box; real project files sit outside.
+            </div>
+          </div>
+
+          <p class="stage-note" id="stage-note">
+            Simplified illustration of how AgentBoxx works — not a live sandbox.
+          </p>
+
+          <nav class="step-dots" aria-label="Story chapters">
+            <a href="#story-hero" class="step-dot is-active" data-dot="0">
+              <span class="visually-hidden">Step 1: Hero</span>
+            </a>
+            <a href="#story-problem" class="step-dot" data-dot="1">
+              <span class="visually-hidden">Step 2: The problem</span>
+            </a>
+            <a href="#story-run" class="step-dot" data-dot="2">
+              <span class="visually-hidden">Step 3: Run in the box</span>
+            </a>
+            <a href="#story-review" class="step-dot" data-dot="3">
+              <span class="visually-hidden">Step 4: Review changes</span>
+            </a>
+            <a href="#story-apply" class="step-dot" data-dot="4">
+              <span class="visually-hidden">Step 5: Apply or Undo</span>
+            </a>
+          </nav>
+        </div>
+      </aside>
+
+      <!-- Scrollable real HTML story column -->
+      <div class="story-steps">
+        <!-- Step 1: Hero -->
+        <article class="story-step is-active" id="story-hero" data-step="0">
+          <p class="eyebrow">Open source · Linux first · bubblewrap</p>
+          <h1 id="hero-heading" tabindex="-1">Let agents code.<br>Keep your files safe.</h1>
+          <p class="lead">
+            AgentBoxx runs AI coding agents on a copy of your project inside a lightweight
+            Linux <code>bubblewrap</code> sandbox — then lets you review every change,
+            apply it, discard it, or undo it completely.
+          </p>
+          <div class="hero-actions">
+            <a href="#install" class="btn btn-primary">Install on Linux</a>
+            <a href="https://github.com/iamdeathgod/agentboxx" class="btn btn-secondary" rel="noopener noreferrer">
+              View on GitHub
+            </a>
+          </div>
+          <p class="meta-line">
+            Python 3 standard library · No virtual machines or Docker · Fail-closed by design
+          </p>
+        </article>
+
+        <!-- Step 2: Problem -->
+        <article class="story-step" id="story-problem" data-step="1">
+          <p class="step-label step-danger">02 · The problem</p>
+          <h2>Without a box, one bad command hits real files.</h2>
+          <p>
+            AI coding agents run real shell commands as your user. A hallucinated flag,
+            buggy refactor, or prompt injection can delete folders, overwrite code you
+            never committed, or read secrets in your home directory.
+          </p>
+          <ul class="key-list">
+            <li><span class="swatch swatch-danger" aria-hidden="true"></span> Accidental deletes and overwrites hit your original folder immediately.</li>
+            <li><span class="swatch swatch-danger" aria-hidden="true"></span> Real <code>~/.ssh</code>, configs, and environment tokens sit right there.</li>
+            <li><span class="swatch swatch-danger" aria-hidden="true"></span> No built-in snapshot to inspect or roll back what happened.</li>
+          </ul>
+        </article>
+
+        <!-- Step 3: Run -->
+        <article class="story-step" id="story-run" data-step="2">
+          <p class="step-label step-cyan">03 · Run</p>
+          <h2>Close the box. Hand the agent a copy.</h2>
+          <p>
+            When you start a session, AgentBoxx snapshots your project and copies it to
+            an isolated working folder. The box closes around the copy using Linux
+            namespaces via <code>bubblewrap</code> — never mounting your real project or
+            real home folder.
+          </p>
+          <ul class="key-list">
+            <li><span class="swatch swatch-cyan" aria-hidden="true"></span> System directories are read-only; your real <code>$HOME</code> is hidden.</li>
+            <li><span class="swatch swatch-cyan" aria-hidden="true"></span> Environment variables are cleared unless you explicitly allow them.</li>
+            <li><span class="swatch swatch-safe" aria-hidden="true"></span> If <code>bubblewrap</code> fails to start, AgentBoxx stops — never runs unprotected.</li>
+          </ul>
+        </article>
+
+        <!-- Step 4: Review -->
+        <article class="story-step" id="story-review" data-step="3">
+          <p class="step-label step-amber">04 · Review</p>
+          <h2>See every change before anything touches your project.</h2>
+          <p>
+            When the agent finishes, your original folder is still untouched. Run
+            <code>agentboxx diff</code> (or click <strong>See changes</strong> in the
+            lightweight desktop app) to inspect added, edited, and deleted files.
+          </p>
+          <ul class="diff-legend" aria-label="Change status legend">
+            <li><span class="tag tag-added">+ Added</span> New file created in the copy (<code>helper.py</code>)</li>
+            <li><span class="tag tag-edited">~ Edited</span> Existing file modified in the copy (<code>README.md</code>)</li>
+            <li><span class="tag tag-deleted">× Deleted</span> Removed in the copy (<code>notes.md</code>)</li>
+          </ul>
+          <p class="small-note">
+            Safety guards block symlinks that resolve outside your project, warn if the
+            original changed mid-session, and never auto-apply changes to <code>.git/</code>.
+          </p>
+        </article>
+
+        <!-- Step 5: Apply or Undo -->
+        <article class="story-step" id="story-apply" data-step="4">
+          <p class="step-label step-safe">05 · Apply or Undo</p>
+          <h2>Update your files — or rewind them cleanly.</h2>
+          <p>
+            Before applying, AgentBoxx backs up every affected original file, symlink,
+            folder, and permission bit. Try the two buttons below to preview how the
+            original files respond in the illustration.
+          </p>
+          <div class="demo-controls">
+            <button type="button" id="btn-apply-demo" class="btn btn-safe">
+              Apply changes
+            </button>
+            <button type="button" id="btn-undo-demo" class="btn btn-secondary">
+              Undo changes
+            </button>
+          </div>
+          <p class="demo-status" id="demo-status" role="status">
+            State: Original files unchanged (waiting for your choice).
+          </p>
+          <p class="small-note">
+            You can also run <code>agentboxx discard</code> to throw away the working copy
+            without touching your project at all.
+          </p>
+        </article>
+      </div>
+    </section>
+
+    <!-- Step 6: Install, Honest Limits, FAQ, GitHub -->
+    <section class="info-section" id="install" aria-labelledby="install-heading">
+      <div class="container">
+        <p class="step-label step-cyan">06 · Get started</p>
+        <h2 id="install-heading">Install on Linux</h2>
+        <p class="section-intro">
+          Built to run smoothly on everyday hardware — including an i3 laptop with 8 GB RAM
+          and a hard disk. No virtual machines or Docker daemon required.
+        </p>
+
+        <div class="code-panel">
+          <p class="code-label">1. Install bubblewrap (Ubuntu / Debian)</p>
+          <div class="copyable">
+            <pre tabindex="0"><code id="deps-cmd">sudo apt install bubblewrap python3-tk</code></pre>
+            <span class="copy">
+              <button
+                type="button"
+                class="copy-button"
+                command="--copy"
+                commandfor="deps-cmd"
+                aria-label="Copy dependency install command"
+              >
+                <span class="copy-icon" aria-hidden="true"></span>
+                <span class="copy-label">Copy</span>
+              </button>
+              <span class="tip" role="status"></span>
+            </span>
+          </div>
+        </div>
+
+        <div class="code-panel">
+          <p class="code-label">2. Install AgentBoxx</p>
+          <div class="copyable">
+            <pre tabindex="0"><code id="install-cmd">curl -fsSL https://raw.githubusercontent.com/iamdeathgod/agentboxx/main/install.sh | bash</code></pre>
+            <span class="copy">
+              <button
+                type="button"
+                class="copy-button"
+                command="--copy"
+                commandfor="install-cmd"
+                aria-label="Copy AgentBoxx install command"
+              >
+                <span class="copy-icon" aria-hidden="true"></span>
+                <span class="copy-label">Copy</span>
+              </button>
+              <span class="tip" role="status"></span>
+            </span>
+          </div>
+        </div>
+
+        <div class="code-panel">
+          <p class="code-label">3. Try it on a throwaway folder</p>
+          <div class="copyable">
+            <pre tabindex="0"><code id="quickstart-cmd">agentboxx run ./my-project -- /bin/sh -c 'echo "hello" > note.txt'
+agentboxx diff
+agentboxx apply
+agentboxx undo</code></pre>
+            <span class="copy">
+              <button
+                type="button"
+                class="copy-button"
+                command="--copy"
+                commandfor="quickstart-cmd"
+                aria-label="Copy quickstart commands"
+              >
+                <span class="copy-icon" aria-hidden="true"></span>
+                <span class="copy-label">Copy</span>
+              </button>
+              <span class="tip" role="status"></span>
+            </span>
+          </div>
+        </div>
+
+        <p class="placeholder-note">
+          On stock Ubuntu 24.04+, AppArmor restricts unprivileged user namespaces by default.
+          See the <a href="https://github.com/iamdeathgod/agentboxx#install" rel="noopener noreferrer">AppArmor profile snippet in README</a>
+          to allow <code>/usr/bin/bwrap</code> without making it setuid root.
+        </p>
+      </div>
+    </section>
+
+    <section class="info-section limits-section" id="limits" aria-labelledby="limits-heading">
+      <div class="container">
+        <p class="step-label step-danger">Transparency</p>
+        <h2 id="limits-heading">Honest limits</h2>
+        <p class="section-intro">
+          AgentBoxx reduces blast radius. It is not a magic wall against every threat.
+          Here is what it does <strong>not</strong> protect you from:
+        </p>
+
+        <ul class="limits-grid">
+          <li class="limit-item">
+            <h3>Shared Linux kernel</h3>
+            <p>There is no virtual machine. A kernel or <code>bubblewrap</code> vulnerability could escape a namespace sandbox.</p>
+          </li>
+          <li class="limit-item">
+            <h3>Network sends files out</h3>
+            <p>Cloud agents need the internet. With network turned on, files in the working copy can be sent out.</p>
+          </li>
+          <li class="limit-item">
+            <h3>Agents read their own login</h3>
+            <p>Agent logins live inside isolated AgentBoxx storage, separate from your real home — but the running agent can read its own login.</p>
+          </li>
+          <li class="limit-item">
+            <h3>Changes you approve</h3>
+            <p>Reviewing diffs matters. AgentBoxx cannot stop you from applying unsafe code and running it later outside the box.</p>
+          </li>
+          <li class="limit-item">
+            <h3>Disk space &amp; large repos</h3>
+            <p>There is no disk quota yet, so runaway writes can fill storage. Copying huge folders on an HDD can take time.</p>
+          </li>
+          <li class="limit-item">
+            <h3>Non-atomic multi-file apply</h3>
+            <p>Each file is replaced atomically and backed up first, but a crash mid-apply can leave a folder partially updated until you run undo.</p>
+          </li>
+        </ul>
+      </div>
+    </section>
+
+    <section class="info-section" id="faq" aria-labelledby="faq-heading">
+      <div class="container">
+        <p class="step-label step-cyan">Questions</p>
+        <h2 id="faq-heading">Frequently asked questions</h2>
+
+        <div class="accordion">
+          <details>
+            <summary>Why not just use Docker or a virtual machine?</summary>
+            <p>
+              Virtual machines are heavy on an older i3 laptop with 8 GB RAM and an HDD.
+              Docker runs a background daemon and extra setup. AgentBoxx uses Linux
+              <code>bubblewrap</code> directly — fast startup, minimal memory overhead,
+              and no daemon.
+            </p>
+          </details>
+
+          <details>
+            <summary>What happens if bubblewrap fails to start?</summary>
+            <p>
+              AgentBoxx stops with a clear error message and never runs your command
+              unprotected. On Ubuntu 24.04+, AppArmor restricts unprivileged user
+              namespaces by default, so you may need a dedicated AppArmor profile for
+              <code>/usr/bin/bwrap</code> rather than making it setuid root.
+            </p>
+          </details>
+
+          <details>
+            <summary>Can I use it without a terminal?</summary>
+            <p>
+              Yes. AgentBoxx includes a lightweight desktop window built with Python's
+              <code>tkinter</code> containing Start, See changes, Apply, Discard, and Undo.
+              It calls the exact same core code as the command line. Interactive agent
+              sign-in still uses a terminal.
+            </p>
+          </details>
+
+          <details>
+            <summary>Does it touch my .git folder automatically?</summary>
+            <p>
+              No. Changes inside <code>.git/</code> are flagged in <code>diff</code> and
+              skipped during <code>apply</code>, so an agent cannot silently rewrite your
+              Git config or hooks.
+            </p>
+          </details>
+
+          <details>
+            <summary>Is the 3D scene on this page running a real sandbox?</summary>
+            <p>
+              No. The 3D animation (and the flat fallback diagram) are simplified
+              illustrations built in Three.js and CSS to explain the workflow visually.
+              The real tool runs on Linux using <code>bubblewrap</code>.
+            </p>
+          </details>
+        </div>
+      </div>
+    </section>
+
+    <section class="info-section cta-section" aria-labelledby="cta-heading">
+      <div class="container cta-inner">
+        <div>
+          <h2 id="cta-heading">Explore the code or report an issue</h2>
+          <p class="section-intro">
+            AgentBoxx is open source under the MIT License. Check the threat model,
+            run the automated escape tests, or open an issue on GitHub.
+          </p>
+        </div>
+        <a href="https://github.com/iamdeathgod/agentboxx" class="btn btn-primary" rel="noopener noreferrer">
+          Open on GitHub
+        </a>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container footer-inner">
+      <p>AgentBoxx · Open source (MIT) · Linux first</p>
+      <p class="footer-links">
+        <a href="https://github.com/iamdeathgod/agentboxx" rel="noopener noreferrer">GitHub</a>
+        <a href="https://github.com/iamdeathgod/agentboxx/blob/main/SECURITY.md" rel="noopener noreferrer">Security policy</a>
+        <a href="https://github.com/iamdeathgod/agentboxx/blob/main/CONTRIBUTING.md" rel="noopener noreferrer">Contributing</a>
+      </p>
+    </div>
+  </footer>
+
+  <script type="module" src="./app.js"></script>
+</body>
+</html>
